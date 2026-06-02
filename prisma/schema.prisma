@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  REVIEWER
+  ADMIN
+}
+
+enum Category {
+  EDTECH
+  FINTECH
+  HEALTHTECH
+  GREENTECH
+  B2B_SAAS
+  SOCIAL
+  OTHER
+}
+
+enum StartupStatus {
+  PENDING
+  REVIEWING
+  FEEDBACK_SENT
+  MEETING_SCHEDULED
+  IN_PROGRESS
+  REJECTED
+  INVESTED
+}
+
+enum Stage {
+  IDEA
+  MVP_READY
+  BETA
+  REVENUE
+}
+
+enum MeetFormat {
+  ONLINE
+  OFFLINE
+}
+
+model User {
+  id             String         @id @default(cuid())
+  email          String         @unique
+  name           String?
+  faculty        String?
+  year           Int?
+  role           Role           @default(STUDENT)
+  avatar         String?
+  bio            String?
+  telegram       String?
+  linkedin       String?
+  universitySlug String         @default("sdu")
+  isOnboarded    Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  startups       Startup[]      @relation("founder")
+  reviews        Startup[]      @relation("reviewer")
+  feedbacks      Feedback[]
+  notifications  Notification[]
+}
+
+model OtpCode {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  codeHash       String
+  expiresAt      DateTime
+  attempts       Int       @default(0)
+  blockedUntil   DateTime?
+  lastSentAt     DateTime  @default(now())
+  sendCount      Int       @default(1)
+  ipAddress      String?
+  universitySlug String    @default("sdu")
+  createdAt      DateTime  @default(now())
+}
+
+model Startup {
+  id             String        @id @default(cuid())
+  name           String
+  category       Category
+  shortDesc      String        @db.VarChar(300)
+  fullDesc       String        @db.Text
+  targetAudience String?
+  revenueModel   String?
+  marketSize     String?
+  competitors    String?
+  status         StartupStatus @default(PENDING)
+  currentStage   Stage         @default(IDEA)
+  teamSize       Int?
+  neededRoles    String[]
+  mvpUrl         String?
+  pitchDeckUrl   String?
+  contactType    String?
+  contact        String?
+  needsFrom      String[]
+  universitySlug String        @default("sdu")
+  founderId      String
+  founder        User          @relation("founder", fields: [founderId], references: [id])
+  reviewerId     String?
+  reviewer       User?         @relation("reviewer", fields: [reviewerId], references: [id])
+  feedbacks      Feedback[]
+  meetings       Meeting[]
+  statusLogs     StartupStatusLog[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model StartupStatusLog {
+  id        String        @id @default(cuid())
+  startup   Startup       @relation(fields: [startupId], references: [id])
+  startupId String
+  status    StartupStatus
+  actorId   String?
+  note      String?
+  createdAt DateTime      @default(now())
+}
+
+model Feedback {
+  id         String   @id @default(cuid())
+  startup    Startup  @relation(fields: [startupId], references: [id])
+  startupId  String
+  reviewer   User     @relation(fields: [reviewerId], references: [id])
+  reviewerId String
+  content    String   @db.Text
+  createdAt  DateTime @default(now())
+}
+
+model Meeting {
+  id          String     @id @default(cuid())
+  startup     Startup    @relation(fields: [startupId], references: [id])
+  startupId   String
+  scheduledAt DateTime
+  format      MeetFormat
+  meetUrl     String?
+  location    String?
+  notes       String?
+  ics         String?    @db.Text
+  createdAt   DateTime   @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  type      String
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AllowedDomain {
+  id             String   @id @default(cuid())
+  domain         String   @unique
+  universityName String
+  universitySlug String
+  addedAt        DateTime @default(now())
+}

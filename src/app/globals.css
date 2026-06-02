@@ -1,0 +1,149 @@
+@import url("https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Onest:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #EAF5FF;
+  --surface: #F5F0E5;
+  --surface2: #DDEBFA;
+  --text: #101827;
+  --text2: #526171;
+  --text3: #8996A6;
+  --accent: #2F5CE5;
+  --accent2: #0B9F75;
+  --border: rgba(16, 24, 39, 0.10);
+  --border2: rgba(16, 24, 39, 0.19);
+  color-scheme: light;
+}
+
+[data-theme="dashboard"] {
+  --bg: #0C0C10;
+  --surface: #131318;
+  --surface2: #1C1C24;
+  --text: #EEEEF2;
+  --text2: rgba(238, 238, 242, 0.5);
+  --text3: rgba(238, 238, 242, 0.34);
+  --accent: #4F7FFF;
+  --accent2: #00C896;
+  --border: rgba(255, 255, 255, 0.07);
+  --border2: rgba(255, 255, 255, 0.13);
+  color-scheme: dark;
+}
+
+[data-theme="public-dark"] {
+  --bg: #0C0C10;
+  --surface: #131318;
+  --surface2: #1C1C24;
+  --text: #EEEEF2;
+  --text2: rgba(238, 238, 242, 0.5);
+  --text3: rgba(238, 238, 242, 0.4);
+  --accent: #4F7FFF;
+  --accent2: #00C896;
+  --border: rgba(255, 255, 255, 0.07);
+  --border2: rgba(255, 255, 255, 0.13);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(47, 92, 229, 0.13), transparent 34%),
+    radial-gradient(circle at 88% 18%, rgba(255, 214, 102, 0.22), transparent 30%),
+    radial-gradient(circle at 20% 92%, rgba(11, 159, 117, 0.10), transparent 26%),
+    var(--bg);
+  color: var(--text);
+  font-family: "Onest", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.font-serif-display {
+  font-family: "Brygada 1918", Georgia, serif;
+}
+
+.font-mono-label {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.section-label {
+  color: var(--text3);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
+.hero-title {
+  font-family: "Brygada 1918", Georgia, serif;
+  font-size: clamp(52px, 6.5vw, 84px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.subtle-depth {
+  box-shadow: 0 18px 54px rgba(16, 24, 39, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
+[data-theme="dashboard"] .subtle-depth {
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="public-dark"] .subtle-depth {
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.paper-grain {
+  position: relative;
+}
+
+.paper-grain::after {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+  content: "";
+  inset: 0;
+  opacity: 0.012;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+
+.paper-grain > :not(header):not(.fixed) {
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
