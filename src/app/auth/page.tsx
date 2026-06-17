@@ -119,7 +119,7 @@ export default function AuthPage() {
               <Sparkles size={22} />
             </div>
             <p className="section-label mb-5 text-slate-600">{t.eyebrow}</p>
-            <h1 className="font-serif-display max-w-[620px] text-[clamp(40px,3.7vw,58px)] font-medium leading-[1.02] tracking-[-0.02em] text-slate-950">
+            <h1 className="font-serif-display max-w-[620px] text-[clamp(40px,3.7vw,58px)] font-medium leading-[1.02] text-slate-950">
               {t.hero}
             </h1>
             <p className="mt-6 max-w-lg text-base leading-7 text-slate-700">
@@ -168,7 +168,7 @@ export default function AuthPage() {
                 <Mail size={22} />
               </div>
               <p className="section-label mb-4">{t.label}</p>
-              <h2 className="font-serif-display text-[clamp(42px,4vw,56px)] font-semibold leading-[1.02] tracking-[-0.02em]">{t.title}</h2>
+              <h2 className="font-serif-display text-[clamp(42px,4vw,56px)] font-semibold leading-[1.02]">{t.title}</h2>
               <p className="mt-4 text-sm leading-6 text-[var(--text2)]">
                 {t.description}
               </p>

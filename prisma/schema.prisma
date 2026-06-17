@@ -45,6 +45,46 @@ enum MeetFormat {
   OFFLINE
 }
 
+enum LearningMaterialCategory {
+  MARKETING
+  IT
+  FINANCE
+  PRODUCT
+  SALES
+  LEGAL
+  FUNDRAISING
+  OPERATIONS
+  OTHER
+}
+
+enum LearningMaterialFormat {
+  ARTICLE
+  VIDEO
+  SLIDES
+  TOOLKIT
+  COURSE
+  CHECKLIST
+}
+
+enum LearningMaterialLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum MeetingRequestStage {
+  IDEA
+  MVP
+  BETA
+  REVENUE
+}
+
+enum MeetingRequestStatus {
+  NEW
+  CONFIRMED
+  DECLINED
+}
+
 model User {
   id             String         @id @default(cuid())
   email          String         @unique
@@ -160,4 +200,46 @@ model AllowedDomain {
   universityName String
   universitySlug String
   addedAt        DateTime @default(now())
+}
+
+model LearningMaterial {
+  id             String                   @id @default(cuid())
+  title          String
+  description    String                   @db.Text
+  category       LearningMaterialCategory
+  format         LearningMaterialFormat
+  level          LearningMaterialLevel    @default(BEGINNER)
+  sourceUrl      String?
+  coverUrl       String?
+  author         String?
+  duration       String?
+  tags           String[]
+  isPublished    Boolean                  @default(false)
+  featured       Boolean                  @default(false)
+  universitySlug String                   @default("sdu")
+  createdByEmail String?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  @@index([universitySlug, isPublished, category])
+  @@index([featured])
+}
+
+model MeetingRequest {
+  id             String               @id @default(cuid())
+  founderName    String
+  email          String
+  startupName    String
+  stage          MeetingRequestStage
+  format         MeetFormat
+  slot           DateTime
+  contact        String
+  note           String               @db.Text
+  status         MeetingRequestStatus @default(NEW)
+  universitySlug String               @default("sdu")
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@index([universitySlug, status, slot])
+  @@index([email])
 }

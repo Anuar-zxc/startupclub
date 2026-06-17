@@ -2,8 +2,16 @@ import { addMinutes } from "date-fns";
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminEmail } from "@/config/admins";
 import { getUniversityByEmail } from "@/config/universities";
-import { generateOtpCode, hashOtp } from "@/lib/auth";
+import { canUseDevOtpStore, upsertDevOtp } from "@/lib/auth/dev-otp-store";
+import {
+  createOtpChallengeToken,
+  generateOtpCode,
+  hashOtp,
+  otpChallengeCookieName,
+  otpChallengeCookieOptions,
+} from "@/lib/auth";
 import { sendOtpEmail } from "@/lib/email/send";
+import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { sendOtpSchema } from "@/lib/validations/auth";
@@ -30,28 +38,68 @@ export async function POST(request: NextRequest) {
   }
 
   const code = generateOtpCode();
+  const codeHash = await hashOtp(code);
+  const universitySlug = university?.slug ?? "sdu";
+
+  if (!env.DATABASE_URL) {
+    try {
+      await sendOtpEmail(body.data.email, code);
+    } catch {
+      return NextResponse.json({ error: "Почтовый сервис еще не настроен. Добавьте RESEND_API_KEY и EMAIL_FROM." }, { status: 503 });
+    }
+
+    if (canUseDevOtpStore()) {
+      upsertDevOtp({
+        email: body.data.email,
+        codeHash,
+        ipAddress: ip,
+        universitySlug,
+      });
+    }
+
+    const response = NextResponse.json({
+      ok: true,
+      next: `/auth/verify?email=${encodeURIComponent(body.data.email)}`,
+    });
+    const challengeToken = await createOtpChallengeToken({
+      email: body.data.email,
+      codeHash,
+      expiresAt: addMinutes(new Date(), 10).toISOString(),
+      attempts: 0,
+      blockedUntil: null,
+      lastSentAt: new Date().toISOString(),
+      universitySlug,
+    });
+    response.cookies.set(otpChallengeCookieName, challengeToken, otpChallengeCookieOptions());
+    return response;
+  }
+
   await prisma.otpCode.upsert({
     where: { email: body.data.email },
     update: {
-      codeHash: await hashOtp(code),
+      codeHash,
       expiresAt: addMinutes(new Date(), 10),
       attempts: 0,
       blockedUntil: null,
       lastSentAt: new Date(),
       sendCount: { increment: 1 },
       ipAddress: ip,
-      universitySlug: university?.slug ?? "sdu",
+      universitySlug,
     },
     create: {
       email: body.data.email,
-      codeHash: await hashOtp(code),
+      codeHash,
       expiresAt: addMinutes(new Date(), 10),
       ipAddress: ip,
-      universitySlug: university?.slug ?? "sdu",
+      universitySlug,
     },
   });
 
-  await sendOtpEmail(body.data.email, code);
+  try {
+    await sendOtpEmail(body.data.email, code);
+  } catch {
+    return NextResponse.json({ error: "Почтовый сервис еще не настроен. Добавьте RESEND_API_KEY и EMAIL_FROM." }, { status: 503 });
+  }
 
   return NextResponse.json({ ok: true, next: `/auth/verify?email=${encodeURIComponent(body.data.email)}` });
 }

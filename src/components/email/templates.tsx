@@ -68,7 +68,7 @@ export function StartupInvestedEmail({ startupName, actionUrl }: StartupEmailPro
 
 const codeStyle = {
   color: "#1A1A18",
-  fontFamily: "JetBrains Mono, monospace",
+  fontFamily: "'SF Mono', ui-monospace, Menlo, Consolas, monospace",
   fontSize: "42px",
   letterSpacing: "0.14em",
   lineHeight: "50px",
@@ -80,7 +80,7 @@ const button = {
   borderRadius: "8px",
   color: "#FFFFFF",
   display: "inline-block",
-  fontFamily: "Onest, Helvetica, sans-serif",
+  fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', sans-serif",
   fontSize: "15px",
   padding: "12px 18px",
   textDecoration: "none",

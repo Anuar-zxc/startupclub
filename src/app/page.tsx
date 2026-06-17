@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowRight, CalendarDays, CheckCircle2, Clock3, FileText, MessageSquareText, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,6 +22,7 @@ const copy = {
     eyebrow: "SDU University · Kaskelen",
     hero: <>Тихая комната, где студенческие <em>идеи</em> становятся настоящими.</>,
     body: "Платформа клуба принимает стартап-идеи через корпоративную почту, помогает собрать контекст, получить фидбек и выйти на встречу с людьми, которые могут сдвинуть проект.",
+    flowLine: "Подай идею → получи фидбек за 72ч → встреться с ментором",
     submit: "Подай заявку",
     meet: "Запросить встречу",
     projectsCta: "Смотреть проекты",
@@ -34,6 +36,8 @@ const copy = {
     response: "Средний ответ reviewer",
     quote: "“Клуб помог превратить расплывчатую campus-проблему в питч, который не стыдно показать.”",
     founder: "Айгерим, student founder",
+    statFallbackQuote: "Клуб помог превратить расплывчатую campus-проблему в питч, который не стыдно показать.",
+    statFallbackAuthor: "Айгерим, student founder",
     final: "У вашей идеи должна быть серьёзная первая комната.",
     steps: [
       ["Корпоративная почта", "Вход через SDU email и короткий OTP код."],
@@ -46,6 +50,7 @@ const copy = {
     eyebrow: "SDU University · Қаскелең",
     hero: <>Студенттік <em>идеялар</em> шынайы жобаға айналатын тыныш кеңістік.</>,
     body: "Клуб платформасы стартап-идеяларды корпоративтік пошта арқылы қабылдайды, контекст жинауға, пікір алуға және жобаны алға жылжытатын кездесуге шығуға көмектеседі.",
+    flowLine: "Идея жібер → 72 сағатта фидбек ал → ментормен кездес",
     submit: "Өтінім беру",
     meet: "Кездесу сұрау",
     projectsCta: "Жобаларды көру",
@@ -59,6 +64,8 @@ const copy = {
     response: "Reviewer орташа жауабы",
     quote: "“Клуб campus мәселесін сенімді питчке айналдыруға көмектесті.”",
     founder: "Айгерім, student founder",
+    statFallbackQuote: "Клуб campus мәселесін сенімді питчке айналдыруға көмектесті.",
+    statFallbackAuthor: "Айгерім, student founder",
     final: "Сіздің идеяңызға байыпты алғашқы бөлме керек.",
     steps: [
       ["Корпоративтік пошта", "SDU email арқылы кіру және қысқа OTP код."],
@@ -71,6 +78,7 @@ const copy = {
     eyebrow: "SDU University · Kaskelen",
     hero: <>A quieter room for student <em>ideas</em> to become real.</>,
     body: "The club platform accepts startup ideas through university email, helps students frame context, receive feedback, and meet the people who can move a project forward.",
+    flowLine: "Submit an idea → get feedback in 72h → meet a mentor",
     submit: "Submit idea",
     meet: "Request meeting",
     projectsCta: "View projects",
@@ -84,6 +92,8 @@ const copy = {
     response: "Average reviewer response",
     quote: "“The club helped us turn a vague campus problem into something we could pitch with confidence.”",
     founder: "Aigerim, student founder",
+    statFallbackQuote: "The club helped us turn a vague campus problem into something we could pitch with confidence.",
+    statFallbackAuthor: "Aigerim, student founder",
     final: "Your idea deserves a serious first room.",
     steps: [
       ["University email", "Sign in with SDU email and a short OTP code."],
@@ -283,6 +293,12 @@ export default function LandingPage() {
   const t = copy[locale];
   const localizedProjects = projects[locale];
   const isDark = theme === "dark";
+  const homepageStats = [
+    { value: 0, label: t.stats[0] },
+    { value: 0, label: t.stats[1] },
+    { value: 0, label: t.stats[2] },
+  ];
+  const hasVisibleStats = homepageStats.some((item) => item.value > 0);
   const steps = useMemo(
     () => t.steps.map(([title, text], index) => ({ title, text, icon: icons[index] })),
     [t.steps],
@@ -318,13 +334,16 @@ export default function LandingPage() {
               <motion.p variants={loadItem} className={`section-label mb-6 ${isDark ? "text-slate-400" : "text-slate-700"}`}>{t.eyebrow}</motion.p>
               <motion.h1 variants={loadItem} className={`hero-title text-balance ${isDark ? "text-slate-50" : "text-[#07111f]"}`}>{t.hero}</motion.h1>
               <motion.p variants={loadItem} className={`mt-7 max-w-xl text-base leading-8 sm:text-lg ${isDark ? "text-slate-300" : "text-slate-700"}`}>{t.body}</motion.p>
+              <motion.p variants={loadItem} className={`mt-4 max-w-xl text-base font-medium leading-7 sm:text-lg ${isDark ? "text-slate-300/80" : "text-slate-700/80"}`}>{t.flowLine}</motion.p>
               <motion.p variants={loadItem} className={`mt-5 inline-flex rounded-[10px] border px-4 py-3 text-sm font-medium shadow-[0_16px_38px_rgba(16,24,39,0.08)] backdrop-blur-xl ${isDark ? "border-white/10 bg-white/10 text-slate-100" : "border-white/60 bg-white/58 text-slate-900"}`}>
                 {t.sdulife}
               </motion.p>
-              <motion.div variants={loadItem} className="mt-9 flex flex-wrap gap-3">
-                <ButtonLink href="/auth" className="gap-2 shadow-[0_18px_48px_rgba(29,78,216,0.28)]">{t.submit} <ArrowRight size={16} /></ButtonLink>
-                <ButtonLink href="/meet" variant="success" className="gap-2">{t.meet} <CalendarDays size={16} /></ButtonLink>
-                <ButtonLink href="/projects" variant="secondary" className={isDark ? "bg-white/10 text-white backdrop-blur-xl" : "bg-white/70 text-slate-900 backdrop-blur-xl"}>{t.projectsCta}</ButtonLink>
+              <motion.div variants={loadItem} className="mt-9 flex flex-wrap items-center gap-4">
+                <ButtonLink href="/auth" className="h-12 gap-2 px-5 text-base shadow-[0_18px_48px_rgba(29,78,216,0.28)]">{t.submit} <ArrowRight size={16} /></ButtonLink>
+                <ButtonLink href="/meet" variant="secondary" className={`h-12 gap-2 px-5 text-base ${isDark ? "bg-white/10 text-white backdrop-blur-xl" : "bg-white/70 text-slate-900 backdrop-blur-xl"}`}>{t.meet}</ButtonLink>
+                <Link href="/projects" className={`inline-flex h-12 items-center gap-2 text-sm font-semibold transition hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${isDark ? "text-slate-100" : "text-slate-900"}`}>
+                  {t.projectsCta} <ArrowRight size={16} />
+                </Link>
               </motion.div>
               <motion.div variants={loadItem} className="mt-12 grid max-w-2xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {[
@@ -383,16 +402,29 @@ export default function LandingPage() {
         </Reveal>
       </section>
 
-      <section className="border-y border-[var(--border)] bg-[var(--surface)] py-[104px]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
-          {[["42", t.stats[0]], ["16", t.stats[1]], ["5", t.stats[2]]].map(([value, label]) => (
-            <Reveal key={label}>
-              <div className="font-serif-display text-7xl"><CountUp value={Number(value)} /></div>
-              <p className="mt-2 text-[var(--text2)]">{label}</p>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      {hasVisibleStats ? (
+        <section className="border-y border-[var(--border)] bg-[var(--surface)] py-[104px]">
+          <div className="mx-auto grid max-w-7xl gap-10 px-5 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
+            {homepageStats.map((item) => (
+              <Reveal key={item.label}>
+                <div className="font-serif-display text-7xl"><CountUp value={item.value} /></div>
+                <p className="mt-2 text-[var(--text2)]">{item.label}</p>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      ) : (
+        <section className="border-y border-[var(--border)] bg-[var(--surface)] py-[104px]">
+          <Reveal>
+            <div className="mx-auto max-w-5xl px-5">
+              <blockquote className="font-serif-display text-4xl leading-tight text-balance sm:text-6xl">
+                “{t.statFallbackQuote}”
+                <span className="mt-6 block font-sans text-base text-[var(--text2)]">{t.statFallbackAuthor}</span>
+              </blockquote>
+            </div>
+          </Reveal>
+        </section>
+      )}
 
       <section className="mx-auto max-w-7xl px-5 py-[112px]">
         <Reveal>

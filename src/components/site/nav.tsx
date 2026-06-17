@@ -3,6 +3,7 @@
 import { Bell, CalendarDays, LogOut, Moon, Sparkles, Sun } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { SearchOverlay } from "@/components/site/search-overlay";
 import { ButtonLink } from "@/components/ui/button";
 
 type PublicNavProps = {
@@ -13,9 +14,9 @@ type PublicNavProps = {
 };
 
 const navLabels = {
-  ru: { projects: "Проекты", events: "События", meet: "Встреча", members: "Мемберы", about: "О клубе", blog: "Блог", login: "Войти", admin: "Админ" },
-  kz: { projects: "Жобалар", events: "Іс-шаралар", meet: "Кездесу", members: "Мүшелер", about: "Клуб", blog: "Блог", login: "Кіру", admin: "Әкімші" },
-  en: { projects: "Projects", events: "Events", meet: "Meeting", members: "Members", about: "About", blog: "Blog", login: "Sign in", admin: "Admin" },
+  ru: { projects: "Проекты", events: "События", meet: "Встреча", materials: "Материалы", members: "Участники", about: "О клубе", blog: "Блог", login: "Войти" },
+  kz: { projects: "Жобалар", events: "Іс-шаралар", meet: "Кездесу", materials: "Материалдар", members: "Мүшелер", about: "Клуб", blog: "Блог", login: "Кіру" },
+  en: { projects: "Projects", events: "Events", meet: "Meeting", materials: "Materials", members: "Members", about: "About", blog: "Blog", login: "Sign in" },
 } as const;
 
 const locales = ["ru", "kz", "en"] as const;
@@ -23,6 +24,7 @@ const navItems = [
   ["projects", "/projects"],
   ["events", "/events"],
   ["meet", "/meet"],
+  ["materials", "/materials"],
   ["members", "/members"],
   ["about", "/about"],
   ["blog", "/blog"],
@@ -93,13 +95,15 @@ export function PublicNav({ theme = "light", locale = "ru", onThemeChange, onLoc
                   key={item}
                   type="button"
                   aria-pressed={activeLocale === item}
+                  aria-current={activeLocale === item ? "true" : undefined}
                   onClick={() => changeLocale(item)}
-                  className={`h-7 rounded-[6px] px-2 font-mono-label text-[10px] uppercase tracking-[0.12em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${activeLocale === item ? "bg-[var(--accent)] text-white" : "text-[var(--text2)] hover:text-[var(--text)]"}`}
+                  className={`h-7 rounded-[6px] px-2 font-mono-label text-[10px] uppercase tracking-[0.12em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${activeLocale === item ? "bg-[var(--accent)] font-semibold text-white opacity-100" : "text-[var(--text2)] opacity-45 hover:text-[var(--text)] hover:opacity-100"}`}
                 >
                   {item}
                 </button>
               ))}
             </div>
+            <SearchOverlay />
             <button
               type="button"
               aria-label={activeTheme === "light" ? "Включить темную тему" : "Включить светлую тему"}
@@ -108,7 +112,6 @@ export function PublicNav({ theme = "light", locale = "ru", onThemeChange, onLoc
             >
               {activeTheme === "light" ? <Moon size={16} /> : <Sun size={16} />}
             </button>
-            <ButtonLink href="/admin" variant="secondary" className="hidden h-9 sm:inline-flex">{labels.admin}</ButtonLink>
             <ButtonLink href="/auth" className="hidden h-9 sm:inline-flex">{labels.login}</ButtonLink>
             <ButtonLink href="/meet" variant="success" className="h-9 px-3 sm:hidden" aria-label={labels.meet}><CalendarDays size={16} /></ButtonLink>
           </div>

@@ -39,7 +39,6 @@ const copy = {
     title: <>Живая витрина проектов, которые уже <em>двигаются</em>.</>,
     body: "Не просто карточки. Смотри стадию, сигнал рынка, потребности команды и следующий шаг каждого студенческого стартапа.",
     submit: "Подать идею",
-    admin: "Управлять событиями",
     search: "Найти проект, категорию или основателя",
     all: "Все",
     label: "Фильтр",
@@ -71,7 +70,6 @@ const copy = {
     title: <>Қазірдің өзінде <em>қозғалып жатқан</em> жобалар витринасы.</>,
     body: "Бұл жай карточкалар емес. Әр студенттік стартаптың кезеңін, нарық сигналын, команда қажеттілігін және келесі қадамын көріңіз.",
     submit: "Идея жіберу",
-    admin: "Іс-шараларды басқару",
     search: "Жоба, категория немесе негізін қалаушы",
     all: "Барлығы",
     label: "Сүзгі",
@@ -103,7 +101,6 @@ const copy = {
     title: <>A living shelf of projects already <em>in motion</em>.</>,
     body: "Not a flat gallery. See stage, market signal, team needs and the next move for each student startup.",
     submit: "Submit idea",
-    admin: "Manage events",
     search: "Search project, category or founder",
     all: "All",
     label: "Filter",
@@ -316,7 +313,6 @@ export default function ProjectsPage() {
             <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--text2)] sm:text-lg">{t.body}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/auth" className="gap-2">{t.submit} <ArrowRight size={16} /></ButtonLink>
-              <ButtonLink href="/admin" variant="secondary">{t.admin}</ButtonLink>
             </div>
           </div>
           <Card className="relative overflow-hidden p-5">

@@ -10,15 +10,19 @@ import {
 import { appUrl, env } from "@/lib/env";
 
 const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
-const from = env.EMAIL_FROM ?? "SDU Startup Club <hello@startupclub.app>";
+const from = env.EMAIL_FROM ?? "SDU Startup Club <onboarding@resend.dev>";
 
 async function sendEmail({ to, subject, react }: { to: string; subject: string; react: React.ReactElement }) {
   if (!resend) {
-    console.info("Email preview", { to, subject });
-    return { id: "development-email-preview" };
+    throw new Error("Email service is not configured");
   }
 
-  return resend.emails.send({ from, to, subject, react });
+  const result = await resend.emails.send({ from, to, subject, react });
+  if (result.error) {
+    throw new Error(result.error.message);
+  }
+
+  return result.data;
 }
 
 export function sendOtpEmail(to: string, code: string) {

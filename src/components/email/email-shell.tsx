@@ -27,7 +27,7 @@ export function EmailShell({ preview, title, children }: EmailShellProps) {
 
 export const paragraph = {
   color: "#6B6B65",
-  fontFamily: "Onest, Helvetica, sans-serif",
+  fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', sans-serif",
   fontSize: "16px",
   lineHeight: "26px",
 } satisfies React.CSSProperties;
@@ -48,7 +48,7 @@ const container = {
 
 const eyebrow = {
   color: "#A8A89E",
-  fontFamily: "JetBrains Mono, monospace",
+  fontFamily: "'SF Mono', ui-monospace, Menlo, Consolas, monospace",
   fontSize: "11px",
   letterSpacing: "0.12em",
   textTransform: "uppercase",
@@ -56,9 +56,9 @@ const eyebrow = {
 
 const heading = {
   color: "#1A1A18",
-  fontFamily: "Brygada 1918, Georgia, serif",
+  fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', sans-serif",
   fontSize: "38px",
-  fontWeight: 400,
+  fontWeight: 700,
   lineHeight: "42px",
   margin: "14px 0 20px",
 } satisfies React.CSSProperties;
@@ -70,7 +70,7 @@ const hr = {
 
 const footnote = {
   color: "#A8A89E",
-  fontFamily: "Onest, Helvetica, sans-serif",
+  fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', sans-serif",
   fontSize: "13px",
   lineHeight: "20px",
 } satisfies React.CSSProperties;

@@ -37,7 +37,9 @@ const copy = {
     online: "Online",
     offline: "Offline",
     submit: "Запросить встречу",
+    saving: "Отправляем...",
     saved: "Запрос отправлен. Он появится в админке.",
+    savedLocal: "База пока не подключена, запрос сохранен локально в этом браузере.",
     noSlot: "Выберите слот в календаре.",
     stages: { idea: "Идея", mvp: "MVP", beta: "Бета", revenue: "Есть выручка" },
   },
@@ -58,7 +60,9 @@ const copy = {
     online: "Online",
     offline: "Offline",
     submit: "Кездесу сұрау",
+    saving: "Жіберілуде...",
     saved: "Сұрау жіберілді. Ол админкада пайда болады.",
+    savedLocal: "База әлі қосылмаған, сұрау осы браузерде сақталды.",
     noSlot: "Күнтізбеден слот таңдаңыз.",
     stages: { idea: "Идея", mvp: "MVP", beta: "Бета", revenue: "Табыс бар" },
   },
@@ -79,7 +83,9 @@ const copy = {
     online: "Online",
     offline: "Offline",
     submit: "Request meeting",
+    saving: "Sending...",
     saved: "Request sent. It will appear in the admin panel.",
+    savedLocal: "Database is not connected yet, so the request was saved locally in this browser.",
     noSlot: "Choose a calendar slot.",
     stages: { idea: "Idea", mvp: "MVP", beta: "Beta", revenue: "Revenue" },
   },
@@ -128,6 +134,7 @@ export function MeetingRequestCalendar({ locale }: { locale: Locale }) {
   const [form, setForm] = useState(initialForm);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   const slots = useMemo(() => buildSlots(selectedDay), [selectedDay]);
   const dayFormatter = useMemo(() => new Intl.DateTimeFormat(locale === "kz" ? "kk-KZ" : locale === "ru" ? "ru-RU" : "en-US", { weekday: "short", day: "numeric", month: "short" }), [locale]);
@@ -139,7 +146,13 @@ export function MeetingRequestCalendar({ locale }: { locale: Locale }) {
     setMessage("");
   }
 
-  function submit() {
+  function saveLocalRequest(request: MeetingRequest) {
+    const current = parseMeetingRequests(window.localStorage.getItem(meetingRequestStorageKey));
+    window.localStorage.setItem(meetingRequestStorageKey, JSON.stringify([request, ...current]));
+    window.dispatchEvent(new Event("sdu-meeting-requests-updated"));
+  }
+
+  async function submit() {
     if (!selectedSlot) {
       setError(t.noSlot);
       return;
@@ -157,13 +170,27 @@ export function MeetingRequestCalendar({ locale }: { locale: Locale }) {
       status: "new",
       createdAt: new Date().toISOString(),
     };
-    const current = parseMeetingRequests(window.localStorage.getItem(meetingRequestStorageKey));
-    window.localStorage.setItem(meetingRequestStorageKey, JSON.stringify([nextRequest, ...current]));
-    window.dispatchEvent(new Event("sdu-meeting-requests-updated"));
-    setForm(initialForm);
-    setSelectedSlot(null);
-    setMessage(t.saved);
-    setError("");
+
+    setIsSaving(true);
+    try {
+      const response = await fetch("/api/meeting-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed.data),
+      });
+      const payload = (await response.json()) as { request?: MeetingRequest; error?: string };
+      if (!response.ok || !payload.request) {
+        saveLocalRequest(nextRequest);
+        setMessage(response.status === 503 ? t.savedLocal : payload.error ?? t.savedLocal);
+      } else {
+        setMessage(t.saved);
+      }
+      setForm(initialForm);
+      setSelectedSlot(null);
+      setError("");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -284,7 +311,7 @@ export function MeetingRequestCalendar({ locale }: { locale: Locale }) {
               <CheckCircle2 size={16} /> {message}
             </p>
           ) : null}
-          <Button type="button" onClick={submit} className="mt-2 w-full">{t.submit}</Button>
+          <Button type="button" onClick={() => void submit()} disabled={isSaving} className="mt-2 w-full">{isSaving ? t.saving : t.submit}</Button>
         </div>
       </Card>
     </div>
